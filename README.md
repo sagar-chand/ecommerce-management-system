@@ -1,41 +1,177 @@
-# React + Vite
+# E-commerce Management System
+
+A full-stack e-commerce application with a React storefront/admin client and an Express/MongoDB API. It includes authentication and role-based authorization, product and category management, cart and checkout flows, orders, inventory updates, and admin dashboards.
+
+## Technology
+
+- **Client:** React, Vite, React Router, Axios
+- **Server:** Node.js, Express, Mongoose/MongoDB
+- **Deployment:** Vercel (client) and Render (API)
+
+## Repository structure
+
+```text
+ecommerce-management-system/
+├── client/
+│   ├── public/
+│   ├── src/
+│   │   ├── api/                 # API client and endpoint modules
+│   │   ├── components/          # Shared UI and layout components
+│   │   ├── contexts/            # Authentication and cart state
+│   │   ├── features/            # Storefront, auth, admin, cart, and order pages
+│   │   ├── hooks/
+│   │   ├── routes/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── package.json
+│   └── vercel.json
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── utils/
+│   │   └── validators/
+│   ├── tests/
+│   ├── .env.example
+│   ├── seed.js
+│   ├── server.js
+│   └── package.json
+├── render.yaml
+└── README.md
+```
+
+## Local setup
+
+Prerequisites:
+
+- Node.js 18 or newer
+- npm
+- A local or hosted MongoDB instance
+
+### 1. Configure the server
+
+From the repository root:
+
+```bash
+cd server
+cp .env.example .env
+npm install
+```
+
+On Windows PowerShell, `cp` is also available. Update `server/.env` with your MongoDB connection string and a strong JWT secret, then start the API:
+
+```bash
+npm run dev
+```
+
+The API runs at `http://localhost:5000` by default. The health endpoint is `GET /api/health`.
+
+### 2. Configure the client
+
+In a second terminal:
+
+```bash
+cd client
+cp .env.example .env
+npm install
+npm run dev
+```
+
+The Vite client runs at `http://localhost:5173` by default.
+
+## Environment variables
+
+### Server (`server/.env`)
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `MONGO_URI` | Yes | MongoDB connection URI. |
+| `JWT_SECRET` | Yes | Secret used to sign authentication tokens. |
+| `NODE_ENV` | No | Runtime environment; defaults to `development`. |
+| `PORT` | No | API port; defaults to `5000`. |
+| `JWT_EXPIRES_IN` | No | Token lifetime; defaults to `7d`. |
+| `CORS_ORIGIN` | No | Comma-separated allowed frontend origins. |
+| `VERCEL_URL` | No | Additional comma-separated Vercel origin(s). |
+| `REQUEST_BODY_LIMIT` | No | Express body limit; defaults to `1mb`. |
+| `AUTH_RATE_LIMIT_WINDOW_MS` | No | Auth route limiter window in milliseconds. |
+| `AUTH_RATE_LIMIT_MAX` | No | Maximum auth requests per window. |
+
+Local development origins `http://localhost:5173` and `http://127.0.0.1:5173` are allowed automatically.
+
+### Client (`client/.env`)
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `VITE_API_URL` | Yes | API base URL, including `/api`, for example `http://localhost:5000/api`. |
+
+Vite environment variables must use the `VITE_` prefix.
+
+## Seed MongoDB
+
+After configuring `server/.env`, run:
+
+```bash
+cd server
+npm run seed
+```
+
+The seed script connects to `MONGO_URI` and idempotently inserts/upserts sample categories and products. Rerunning it should not create duplicate product/category slugs.
+
+## Tests and builds
+
+Server:
+
+```bash
+cd server
+npm test
+npm start
+```
+
+Client:
+
+```bash
+cd client
+npm run lint
+npm run build
+npm run dev
+```
 
 ## Deployment
 
-### Render backend
+### Render API
 
-1. Import the repository and select [render.yaml](./render.yaml) as the Blueprint.
-2. Set `MONGO_URI` to the production MongoDB Atlas connection string.
-3. Set `CORS_ORIGIN` to the deployed Vercel frontend URL. Multiple origins can be comma-separated.
-4. Deploy the `ecommerce-management-api` web service.
-
-Render should use:
+The repository includes [render.yaml](./render.yaml). Create a Render Blueprint or web service with:
 
 - Root directory: `server`
-- Build: `npm install`
-- Start: `npm start`
+- Build command: `npm install`
+- Start command: `npm start`
 - Health check: `/api/health`
 
-### Vercel frontend
+Configure these Render environment variables:
 
-1. Import the repository in Vercel.
-2. Set the project root directory to `client`.
-3. Set `VITE_API_URL` to `https://<render-service>.onrender.com/api`.
-4. Deploy. [client/vercel.json](./client/vercel.json) provides the SPA route rewrite.
+- `MONGO_URI`: production MongoDB URI
+- `JWT_SECRET`: strong production secret
+- `CORS_ORIGIN`: deployed Vercel URL(s), comma-separated if needed
+- `JWT_EXPIRES_IN`, `NODE_ENV`, and optional body/rate-limit variables as needed
 
-Never commit `.env` or secret values.
+`render.yaml` sets `NODE_ENV=production` and `JWT_EXPIRES_IN=7d`.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Render's free-tier services may sleep. The client displays a brief wake-up/retry notice when API requests take longer.
 
-Currently, two official plugins are available:
+### Vercel client
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Import the repository in Vercel and set:
 
-## React Compiler
+- Root directory: `client`
+- Framework preset: Vite
+- `VITE_API_URL`: `https://<render-service>.onrender.com/api`
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+[client/vercel.json](./client/vercel.json) provides the SPA rewrite needed for React Router.
 
-## Expanding the ESLint configuration
+After obtaining the Vercel deployment URL, add it to Render's `CORS_ORIGIN` (and optionally `VERCEL_URL`) and redeploy/restart the API.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Never commit `.env` or secrets.

@@ -29,9 +29,17 @@ const orderSchema = new mongoose.Schema(
     total: { type: Number, required: true, min: 0 },
     paymentMethod: {
       type: String,
-      enum: ['cod'],
+      enum: ['cod', 'mock', 'sandbox'],
       default: 'cod',
     },
+    paymentStatus: {
+      type: String,
+      enum: ['pending', 'paid', 'failed'],
+      default: 'pending',
+    },
+    paidAt: { type: Date },
+    paymentReference: { type: String, trim: true },
+    submissionKey: { type: String, trim: true },
     status: {
       type: String,
       enum: ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'],
@@ -40,5 +48,7 @@ const orderSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+orderSchema.index({ user: 1, submissionKey: 1 }, { unique: true, sparse: true });
 
 module.exports = mongoose.model('Order', orderSchema);

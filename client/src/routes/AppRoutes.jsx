@@ -16,6 +16,7 @@ import AdminLayout from '../components/layout/AdminLayout'
 import AdminDashboardPage from '../features/admin/pages/DashboardPage'
 import CustomersPage from '../features/admin/pages/CustomersPage'
 import AdminCatalogPage from '../features/admin/pages/CatalogPage'
+import AdminProductsPage from '../features/admin/pages/AdminProductsPage'
 import AdminOrdersPage from '../features/admin/pages/OrdersPage'
 
 export default function AppRoutes() {
@@ -37,7 +38,7 @@ export default function AppRoutes() {
         <Route element={<AdminRoute />}>
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
-            <Route path="products" element={<AdminCatalogPage type="products" />} />
+            <Route path="products" element={<AdminProductsPage />} />
             <Route path="categories" element={<AdminCatalogPage type="categories" />} />
             <Route path="customers" element={<CustomersPage />} />
             <Route path="orders" element={<AdminOrdersPage />} />

@@ -4,6 +4,15 @@ const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const slugify = require('../utils/slugify');
 
+const normalizeProductInput = (body) => {
+  const updates = { ...body };
+  if (updates.stock === undefined && updates.countInStock !== undefined) updates.stock = updates.countInStock;
+  if (updates.countInStock === undefined && updates.stock !== undefined) updates.countInStock = updates.stock;
+  if (updates.images === undefined && updates.image) updates.images = [updates.image];
+  if (updates.image === undefined && updates.images?.length) updates.image = updates.images[0];
+  return updates;
+};
+
 const listProducts = asyncHandler(async (request, response) => {
   const page = Math.max(Number(request.query.page) || 1, 1);
   const limit = Math.min(Math.max(Number(request.query.limit) || 12, 1), 100);
@@ -44,19 +53,20 @@ const getProduct = asyncHandler(async (request, response) => {
 });
 
 const createProduct = asyncHandler(async (request, response) => {
-  const category = await Category.findById(request.body.category);
+  const input = normalizeProductInput(request.body);
+  const category = await Category.findById(input.category);
   if (!category) throw new ApiError(404, 'Category not found');
 
   const product = await Product.create({
-    ...request.body,
-    slug: slugify(request.body.slug || request.body.name),
+    ...input,
+    slug: slugify(input.slug || input.name),
   });
   await product.populate('category', 'name slug');
   response.status(201).json({ success: true, message: 'Product created', data: product });
 });
 
 const updateProduct = asyncHandler(async (request, response) => {
-  const updates = { ...request.body };
+  const updates = normalizeProductInput(request.body);
   if (updates.name && !updates.slug) updates.slug = slugify(updates.name);
   if (updates.category) {
     const category = await Category.findById(updates.category);

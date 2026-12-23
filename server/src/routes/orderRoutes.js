@@ -9,6 +9,7 @@ router.use(authMiddleware);
 router.post('/', orderController.createOrder);
 router.get('/my', orderController.getMyOrders);
 router.get('/my/:id', orderController.getMyOrder);
+router.post('/:id/payment/mock', orderController.completeMockPayment);
 router.get('/', authorizeMiddleware('admin'), orderController.getAllOrders);
 router.patch('/:id/status', authorizeMiddleware('admin'), orderController.updateOrderStatus);
 

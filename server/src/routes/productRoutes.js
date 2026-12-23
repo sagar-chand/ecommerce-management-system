@@ -3,12 +3,14 @@ const productController = require('../controllers/productController');
 const authMiddleware = require('../middleware/authMiddleware');
 const authorizeMiddleware = require('../middleware/authorizeMiddleware');
 const validateMiddleware = require('../middleware/validateMiddleware');
-const { productValidation } = require('../validators/catalogValidators');
+const { param } = require('express-validator');
+const { productValidation, productUpdateValidation } = require('../validators/catalogValidators');
 
 const router = express.Router();
+const productIdValidation = param('id').isMongoId().withMessage('A valid product id is required');
 
 router.get('/', productController.listProducts);
-router.get('/:id', productController.getProduct);
+router.get('/:id', productIdValidation, validateMiddleware, productController.getProduct);
 router.post(
   '/',
   authMiddleware,
@@ -21,10 +23,18 @@ router.put(
   '/:id',
   authMiddleware,
   authorizeMiddleware('admin'),
-  productValidation,
+  productIdValidation,
+  productUpdateValidation,
   validateMiddleware,
   productController.updateProduct,
 );
-router.delete('/:id', authMiddleware, authorizeMiddleware('admin'), productController.deleteProduct);
+router.delete(
+  '/:id',
+  authMiddleware,
+  authorizeMiddleware('admin'),
+  productIdValidation,
+  validateMiddleware,
+  productController.deleteProduct,
+);
 
 module.exports = router;

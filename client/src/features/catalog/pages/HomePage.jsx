@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getProducts } from '../../../api/catalogApi'
 import ProductCard from '../../../components/product/ProductCard'
-import Loader from '../../../components/common/Loader'
 import ErrorMessage from '../../../components/common/ErrorMessage'
+import EmptyState from '../../../components/common/EmptyState'
+import { SkeletonGrid } from '../../../components/common/Skeleton'
 
 export default function HomePage() {
   const [products, setProducts] = useState([])
@@ -32,11 +33,15 @@ export default function HomePage() {
           <h2>Featured products</h2>
           <Link to="/products">View all</Link>
         </div>
-        {loading && <Loader />}
+        {loading && <SkeletonGrid count={8} />}
         <ErrorMessage message={error} />
-        <div className="product-grid">
-          {products.map((product) => <ProductCard key={product._id} product={product} />)}
-        </div>
+        {!loading && !error && products.length === 0 ? (
+          <EmptyState title="No featured products yet" description="New products will appear here soon." />
+        ) : (
+          <div className="product-grid">
+            {products.map((product) => <ProductCard key={product._id} product={product} />)}
+          </div>
+        )}
       </section>
     </>
   )

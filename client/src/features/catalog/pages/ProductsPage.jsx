@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { getCategories, getProducts } from '../../../api/catalogApi'
 import ProductCard from '../../../components/product/ProductCard'
-import Loader from '../../../components/common/Loader'
 import ErrorMessage from '../../../components/common/ErrorMessage'
+import EmptyState from '../../../components/common/EmptyState'
+import { SkeletonGrid } from '../../../components/common/Skeleton'
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([])
@@ -33,12 +34,21 @@ export default function ProductsPage() {
           {categories.map((item) => <option key={item._id} value={item._id}>{item.name}</option>)}
         </select>
       </div>
-      {loading && <Loader />}
+      {loading && <SkeletonGrid count={8} />}
       <ErrorMessage message={error} />
-      {!loading && !error && products.length === 0 && <p>No products match your filters.</p>}
-      <div className="product-grid">
-        {products.map((product) => <ProductCard key={product._id} product={product} />)}
-      </div>
+      {!loading && !error && products.length === 0 && (
+        <EmptyState
+          title="No products found"
+          description="Try changing your search or category filters."
+          actionLabel="Clear filters"
+          onAction={() => { setSearch(''); setCategory('') }}
+        />
+      )}
+      {!loading && products.length > 0 && (
+        <div className="product-grid">
+          {products.map((product) => <ProductCard key={product._id} product={product} />)}
+        </div>
+      )}
     </section>
   )
 }

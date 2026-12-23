@@ -14,6 +14,11 @@ const errorMiddleware = (error, request, response, next) => {
     message = 'Invalid resource identifier';
   }
 
+  if (error.type === 'entity.too.large') {
+    statusCode = 413;
+    message = 'Request body is too large';
+  }
+
   if (error.code === 11000) {
     statusCode = 409;
     const field = Object.keys(error.keyValue || {})[0] || 'field';

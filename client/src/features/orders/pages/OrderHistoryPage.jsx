@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getMyOrders } from '../../../api/orderApi'
 import Loader from '../../../components/common/Loader'
 import ErrorMessage from '../../../components/common/ErrorMessage'
+import EmptyState from '../../../components/common/EmptyState'
 
 export default function OrderHistoryPage() {
   const [orders, setOrders] = useState([])
@@ -22,7 +23,13 @@ export default function OrderHistoryPage() {
     <section>
       <h1>Order history</h1>
       <ErrorMessage message={error} />
-      {!orders.length && !error && <p>You have no orders yet.</p>}
+      {!orders.length && !error && (
+        <EmptyState
+          title="No orders yet"
+          description="When you place an order, it will appear here."
+          actionLabel="Start shopping"
+        />
+      )}
       <div className="orders-list">
         {orders.map((order) => (
           <Link className="order-card" key={order._id} to={`/orders/${order._id}`}>
